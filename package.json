@@ -1,0 +1,53 @@
+{
+  "name": "mangatrade-live",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Manga-styled 9:16 live BTCUSD M5 chart, demo trading robot, anime Sakuga VFX, and TikTok Live interactive terminal",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/0xRoost3r/mangatrade-live.git"
+  },
+  "keywords": [
+    "tiktok-live",
+    "btcusd",
+    "klinecharts",
+    "manga-ui",
+    "demo-trading",
+    "react",
+    "vite"
+  ],
+  "scripts": {
+    "dev": "vite --host",
+    "bridge": "node server/tiktok-bridge.mjs",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && node --check server/tiktok-bridge.mjs",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview --host",
+    "cast:build": "cargo build --release --manifest-path desktop-cast/Cargo.toml",
+    "cast": "powershell -ExecutionPolicy Bypass -File ./launch-tiktok-cast.ps1 -Preset fit",
+    "cast:1080p": "powershell -ExecutionPolicy Bypass -File ./launch-tiktok-cast.ps1 -Preset 1080p",
+    "cast:2k": "powershell -ExecutionPolicy Bypass -File ./launch-tiktok-cast.ps1 -Preset 2k"
+  },
+  "dependencies": {
+    "klinecharts": "^10.1.1",
+    "lucide-react": "^0.469.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "tiktok-live-connector": "^2.6.0",
+    "ws": "^8.23.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.4",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@vitejs/plugin-react": "^4.3.4",
+    "tailwindcss": "^4.1.4",
+    "typescript": "^5.7.3",
+    "vite": "^6.2.0"
+  }
+}

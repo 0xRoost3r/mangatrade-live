@@ -1,0 +1,15 @@
+[package]
+name = "mangatrade-live-cast"
+version = "1.0.0"
+edition = "2021"
+description = "Lightweight native Windows 9:16 mobile screen window for casting BTCUSD M5 Live to TikTok Live Studio"
+
+[dependencies]
+tao = "0.31"
+wry = "0.48"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true

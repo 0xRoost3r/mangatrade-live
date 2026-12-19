@@ -1,0 +1,640 @@
+@import "tailwindcss";
+
+:root {
+  --tv-bg-outer: #161618;
+  --tv-bg-chart: #fbf7ee;
+  --tv-bg-panel: #f1ead8;
+  --tv-bg-elevated: #e5dcc6;
+  --tv-border: #111111;
+  --tv-text: #111111;
+  --tv-muted: #524b3f;
+  --tv-blue: #1d4ed8;
+  --tv-up: #059669;
+  --tv-down: #e11d48;
+  --tv-warn: #d97706;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--tv-bg-outer);
+    color: var(--tv-text);
+    overflow: hidden;
+  }
+}
+
+.font-manga {
+  font-family: 'Bangers', 'Impact', sans-serif;
+  letter-spacing: 0.06em;
+}
+
+.font-mono {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Manga Book Screentone & Paper Textures */
+.manga-outer-bg {
+  background-color: #161618;
+  background-image: radial-gradient(rgba(247, 243, 233, 0.14) 1px, transparent 1px);
+  background-size: 8px 8px;
+}
+
+.manga-paper {
+  background-color: #fbf7ee;
+  background-image: radial-gradient(rgba(17, 17, 17, 0.045) 0.75px, transparent 0.75px);
+  background-size: 7px 7px;
+}
+
+.manga-halftone {
+  background-color: #f1ead8;
+  background-image: radial-gradient(rgba(17, 17, 17, 0.12) 0.85px, transparent 0.85px);
+  background-size: 6px 6px;
+}
+
+.manga-halftone-dark {
+  background-color: #111111;
+  background-image: radial-gradient(rgba(255, 253, 247, 0.18) 0.85px, transparent 0.85px);
+  background-size: 6px 6px;
+}
+
+.manga-frame-shadow {
+  box-shadow: 7px 7px 0 #000000;
+}
+
+.manga-badge-shadow {
+  box-shadow: 2px 2px 0 #111111;
+}
+
+.manga-btn {
+  border: 1.5px solid #111111;
+  box-shadow: 2px 2px 0 #111111;
+}
+
+.manga-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 #111111;
+}
+
+.manga-btn:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 #111111;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Manga ink slim scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #ede6d6;
+  border-left: 1px solid #111111;
+}
+::-webkit-scrollbar-thumb {
+  background: #111111;
+  border-radius: 0;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #333333;
+}
+
+/* Quiet micro-interactions */
+button {
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, transform 80ms ease;
+}
+button:active {
+  transform: translateY(0.5px);
+}
+
+@keyframes toastPop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.animate-toast-pop {
+  animation: toastPop 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes grokFloat {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes grokRecoil {
+  0% {
+    transform: scale(1) rotate(0deg);
+  }
+  25% {
+    transform: scale(1.14) rotate(-6deg);
+  }
+  55% {
+    transform: scale(1.04) rotate(4deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes grokOrbit {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes lightningFlicker {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 260;
+  }
+  12% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+  26% {
+    opacity: 0.35;
+  }
+  40% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 0.45;
+  }
+  74% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes shockwaveRing {
+  0% {
+    transform: translate(-50%, -50%) scale(0.25);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.2);
+    opacity: 0;
+  }
+}
+
+@keyframes zapFlash {
+  0% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.16;
+  }
+  42% {
+    opacity: 0.04;
+  }
+  60% {
+    opacity: 0.12;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes sparkPop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.9);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(-50%, -118%) scale(1);
+  }
+  82% {
+    opacity: 1;
+    transform: translate(-50%, -128%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -148%) scale(0.96);
+  }
+}
+
+.animate-grok-float {
+  animation: grokFloat 3s ease-in-out infinite;
+}
+
+.animate-grok-recoil {
+  animation: grokRecoil 0.5s ease-out infinite;
+}
+
+.animate-grok-orbit {
+  transform-origin: center;
+  animation: grokOrbit 8s linear infinite;
+}
+
+.animate-lightning {
+  stroke-dasharray: 260;
+  animation: lightningFlicker 0.9s ease-out forwards;
+}
+
+.animate-shockwave {
+  animation: shockwaveRing 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-zap-flash {
+  animation: zapFlash 0.6s ease-out forwards;
+}
+
+.animate-spark-pop {
+  animation: sparkPop 1.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Luxury Gemini Medallion + High-Impact Anime Trading FX */
+@keyframes animeHaloSpin {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg) scale(0.92);
+  }
+  50% {
+    transform: translate(-50%, -50%) rotate(180deg) scale(1.08);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(360deg) scale(0.92);
+  }
+}
+
+@keyframes animeStarFlare {
+  0% {
+    transform: translate(-50%, -50%) scale(0.15) rotate(0deg);
+    opacity: 0;
+  }
+  18% {
+    transform: translate(-50%, -50%) scale(1.45) rotate(22deg);
+    opacity: 1;
+  }
+  55% {
+    transform: translate(-50%, -50%) scale(1.05) rotate(45deg);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(0.2) rotate(90deg);
+    opacity: 0;
+  }
+}
+
+@keyframes animeSlashBurst {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.35);
+  }
+  20% {
+    opacity: 0.95;
+    transform: translate(-50%, -50%) scale(1.05);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.75);
+  }
+}
+
+@keyframes animePowerCharge {
+  0% {
+    transform: scale(1) translate(0, 0);
+  }
+  20% {
+    transform: scale(1.18) translate(-1.5px, 1px);
+  }
+  40% {
+    transform: scale(1.12) translate(1.5px, -1px);
+  }
+  65% {
+    transform: scale(1.2) translate(-1px, -1.5px);
+  }
+  100% {
+    transform: scale(1.06) translate(0, 0);
+  }
+}
+
+@keyframes luxuryBezelSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-anime-halo {
+  animation: animeHaloSpin 1.4s linear infinite;
+}
+
+.animate-anime-flare {
+  animation: animeStarFlare 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-anime-slash {
+  animation: animeSlashBurst 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-anime-charge {
+  animation: animePowerCharge 0.38s ease-in-out infinite;
+}
+
+.animate-luxury-bezel {
+  animation: luxuryBezelSpin 5s linear infinite;
+}
+
+/* 5 Iconic Anime Lightning Skills */
+@keyframes elThorPillar {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) scaleX(0.15);
+  }
+  14% {
+    opacity: 1;
+    transform: translateX(-50%) scaleX(1.35);
+  }
+  45% {
+    opacity: 0.92;
+    transform: translateX(-50%) scaleX(0.9);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) scaleX(0.1);
+  }
+}
+
+@keyframes railgunBeam {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 400;
+  }
+  15% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+  65% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes zenitsuSlash {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 520;
+  }
+  12% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+  42% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes kirinDescend {
+  0% {
+    opacity: 0;
+    transform: translateY(-28px) scale(0.92);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(0px) scale(1.03);
+  }
+  65% {
+    opacity: 0.9;
+    transform: translateY(2px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+}
+
+@keyframes godspeedFlicker {
+  0%,
+  100% {
+    opacity: 0.95;
+  }
+  25% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 0.5;
+  }
+}
+
+.animate-elthor-pillar {
+  animation: elThorPillar 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-railgun-beam {
+  stroke-dasharray: 400;
+  animation: railgunBeam 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-zenitsu-slash {
+  stroke-dasharray: 520;
+  animation: zenitsuSlash 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-kirin-descend {
+  animation: kirinDescend 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-godspeed-flicker {
+  animation: godspeedFlicker 0.28s linear infinite;
+}
+
+/* Nervous / Panicking Scurry when Floating PnL < 0 */
+@keyframes panicScurry {
+  0%,
+  100% {
+    transform: translate(0px, 0px) rotate(-6deg);
+  }
+  20% {
+    transform: translate(-6px, -4px) rotate(8deg);
+  }
+  40% {
+    transform: translate(7px, 2px) rotate(-9deg);
+  }
+  60% {
+    transform: translate(-4px, 3px) rotate(7deg);
+  }
+  80% {
+    transform: translate(5px, -5px) rotate(-5deg);
+  }
+}
+
+@keyframes sweatDrop {
+  0% {
+    opacity: 0;
+    transform: translateY(-3px) scale(0.7);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(0px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.85);
+  }
+}
+
+.animate-panic-scurry {
+  animation: panicScurry 0.55s ease-in-out infinite;
+}
+
+.animate-sweat-drop {
+  animation: sweatDrop 0.9s ease-in infinite;
+}
+
+/* Supercharged / Excited Celebration when Taking Profit */
+@keyframes victoryPump {
+  0%,
+  100% {
+    transform: translateY(0px) scale(1) rotate(0deg);
+  }
+  20% {
+    transform: translateY(-16px) scale(1.18) rotate(-6deg);
+  }
+  40% {
+    transform: translateY(-3px) scale(0.96) rotate(4deg);
+  }
+  60% {
+    transform: translateY(-14px) scale(1.15) rotate(6deg);
+  }
+  80% {
+    transform: translateY(-2px) scale(1.02) rotate(-3deg);
+  }
+}
+
+@keyframes victoryRise {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.6);
+  }
+  25% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.15);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-28px) scale(0.8);
+  }
+}
+
+.animate-victory-pump {
+  animation: victoryPump 0.65s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.animate-victory-rise {
+  animation: victoryRise 0.85s ease-out infinite;
+}
+
+/* Sakuga x5-x7 Camera Screen Shake, Impact Frame & Cinematic Cut-In */
+@keyframes sakugaShake {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  12% {
+    transform: translate(-11px, 7px) scale(1.018);
+  }
+  24% {
+    transform: translate(10px, -9px) scale(1.012);
+  }
+  38% {
+    transform: translate(-8px, -6px) scale(1.01);
+  }
+  52% {
+    transform: translate(7px, 6px) scale(1.006);
+  }
+  68% {
+    transform: translate(-4px, 3px) scale(1.003);
+  }
+  84% {
+    transform: translate(3px, -2px) scale(1);
+  }
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+}
+
+@keyframes impactFrameFlash {
+  0% {
+    opacity: 0.92;
+    backdrop-filter: invert(1) contrast(2.4) brightness(1.4);
+  }
+  45% {
+    opacity: 0.75;
+    backdrop-filter: invert(0.85) contrast(2) brightness(1.8);
+  }
+  100% {
+    opacity: 0;
+    backdrop-filter: invert(0) contrast(1) brightness(1);
+  }
+}
+
+@keyframes skillCutIn {
+  0% {
+    opacity: 0;
+    transform: translateX(-35%) skewX(-14deg) scaleY(0.75);
+  }
+  14% {
+    opacity: 1;
+    transform: translateX(0%) skewX(-14deg) scaleY(1);
+  }
+  78% {
+    opacity: 1;
+    transform: translateX(2%) skewX(-14deg) scaleY(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(22%) skewX(-14deg) scaleY(0.85);
+  }
+}
+
+.animate-sakuga-shake {
+  animation: sakugaShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.animate-impact-frame {
+  animation: impactFrameFlash 0.11s steps(2, end) forwards;
+}
+
+.animate-skill-cutin {
+  animation: skillCutIn 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.chromatic-text {
+  text-shadow:
+    -2px 0 rgba(242, 54, 69, 0.9),
+    2px 0 rgba(56, 189, 248, 0.9);
+}

@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+
+# Production build & caches
+dist/
+*.tsbuildinfo
+.vite/
+
+# Rust desktop cast build artifacts
+desktop-cast/target/
+
+# Environment & local overrides
+.env
+.env.local
+.env.*.local
+*.local
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.log
