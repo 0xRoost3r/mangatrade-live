@@ -2,6 +2,14 @@
 
 A Manga-Book–styled **9:16 portrait live-streaming demo trading terminal** for TikTok Live streamers and indie developers. It pairs a 24/7 live **BTCUSD M5** candlestick chart (Binance `BTCUSDT`), an automated demo trading robot, 5 Sakuga anime lightning skills, and an optional local **TikTok Live** chat and gift bridge.
 
+<p align="center">
+  <img src="./docs/demo.gif" alt="mangatrade-live executing Zenitsu, Godspeed, Railgun, Kirin, and El Thor lightning skills on a live Manga-styled BTCUSD M5 chart" width="320" />
+</p>
+
+<p align="center">
+  <sub>Live capture of the 9:16 Manga Book terminal firing Sakuga lightning skills with Floating P/L cut-in banners. Also available as <a href="./docs/demo.mp4">HD MP4 (<code>docs/demo.mp4</code>)</a>.</sub>
+</p>
+
 > **Note:** This project is a **demo and entertainment simulator** (`$10,000` virtual balance). It does not connect to real brokerage accounts or place real financial orders.
 
 ## Features
