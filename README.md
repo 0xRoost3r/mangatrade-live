@@ -10,6 +10,12 @@ A Manga-Book–styled **9:16 portrait live-streaming demo trading terminal** for
   <sub>Live capture of the 9:16 Manga Book terminal firing Sakuga lightning skills with Floating P/L cut-in banners. Also available as <a href="./docs/demo.mp4">HD MP4 (<code>docs/demo.mp4</code>)</a>.</sub>
 </p>
 
+<p align="center">
+  <a href="https://t.me/buildtruocdattensaunews">
+    <img src="https://img.shields.io/badge/Telegram-@buildtruocdattensaunews-26A5E4?style=for-the-badge&logo=telegram&logoColor=white" alt="Join Telegram @buildtruocdattensaunews" />
+  </a>
+</p>
+
 > **Note:** This project is a **demo and entertainment simulator** (`$10,000` virtual balance). It does not connect to real brokerage accounts or place real financial orders.
 
 ## Features
@@ -148,6 +154,10 @@ mangatrade-live/
 ├── AGENTS.md                    # Operational guide for AI coding agents
 └── CONTRIBUTING.md              # Local workflow and pull request checklist
 ```
+
+## Community & updates
+
+- **Telegram**: Join [@buildtruocdattensaunews](https://t.me/buildtruocdattensaunews) for updates, ideas, and live trading dev notes.
 
 ## Documentation & contributing
 
