@@ -45,6 +45,7 @@ interface ActiveStrike {
   durationMs: number;
   color: string;
   secondaryColor: string;
+  detonated?: boolean;
 }
 
 interface AnimeVfxCanvasProps {
@@ -68,7 +69,76 @@ const SKILL_PALETTE: Record<
   godspeed: { primary: '#22D3EE', secondary: '#CFFAFE', flash: 'rgba(103, 232, 249, 0.50)' },
   elthor: { primary: '#60A5FA', secondary: '#FACC15', flash: 'rgba(147, 197, 253, 0.65)' },
   railgun: { primary: '#F97316', secondary: '#FDE047', flash: 'rgba(251, 146, 60, 0.58)' },
+  redthread: { primary: '#FF2D20', secondary: '#FF7A18', flash: 'rgba(255, 68, 34, 0.68)' },
 };
+
+const THREAD_PALETTE = {
+  BUY: {
+    edge: '#022C1D',
+    outer: '#00E676',
+    mid: '#69F0AE',
+    core: '#EEFFF6',
+    shock: '#38BDF8',
+    flash: 'rgba(16, 185, 129, 0.55)',
+  },
+  SELL: {
+    edge: '#3B0707',
+    outer: '#FF2D20',
+    mid: '#FF7A18',
+    core: '#FFF4D6',
+    shock: '#FDE047',
+    flash: 'rgba(255, 68, 34, 0.58)',
+  },
+} as const;
+
+/**
+ * Draws a thin, sharp, zero-lag molten thread (no expensive shadowBlur).
+ * Emerald green for BUY positions; forge red for SELL positions.
+ */
+function drawMoltenThreadPath(
+  ctx: CanvasRenderingContext2D,
+  drawPath: () => void,
+  widthScale: number,
+  alpha: number,
+  side: 'BUY' | 'SELL' = 'SELL'
+) {
+  if (alpha <= 0.01) return;
+  const p = THREAD_PALETTE[side];
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  // Crisp dark rim so the thin wire pops sharply on warm manga paper
+  ctx.globalAlpha = alpha * 0.72;
+  ctx.strokeStyle = p.edge;
+  ctx.lineWidth = Math.max(2.2, 3.8 * widthScale);
+  drawPath();
+  ctx.stroke();
+
+  // Thin outer heat halo (pure alpha stroke, no GPU shadowBlur lag)
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = alpha * 0.42;
+  ctx.strokeStyle = p.outer;
+  ctx.lineWidth = Math.max(2.4, 4.6 * widthScale);
+  drawPath();
+  ctx.stroke();
+
+  // Mid glowing filament
+  ctx.globalAlpha = alpha * 0.92;
+  ctx.strokeStyle = p.mid;
+  ctx.lineWidth = Math.max(1.2, 2.0 * widthScale);
+  drawPath();
+  ctx.stroke();
+
+  // Razor-thin white-hot core thread
+  ctx.globalAlpha = alpha;
+  ctx.strokeStyle = p.core;
+  ctx.lineWidth = Math.max(0.7, 0.95 * widthScale);
+  drawPath();
+  ctx.stroke();
+
+  ctx.restore();
+}
 
 /**
  * Recursive Midpoint Displacement Fractal Lightning Generator
@@ -221,16 +291,49 @@ export const AnimeVfxCanvas: React.FC<AnimeVfxCanvasProps> = ({
     if (strikesRef.current.length >= 2) {
       strikesRef.current.shift();
     }
+    const durationMs =
+      curSkill === 'redthread'
+        ? 1520
+        : curSkill === 'kirin' || curSkill === 'elthor'
+          ? 1050
+          : 920;
+
     strikesRef.current.push({
       skill: curSkill,
       botX: curBotX,
       botY: curBotY,
       targets: [...curTargets],
       startTime: now,
-      durationMs: curSkill === 'kirin' || curSkill === 'elthor' ? 1050 : 920,
+      durationMs,
       color: pal.primary,
       secondaryColor: pal.secondary,
+      detonated: false,
     });
+
+    // Red/Green Thread defers the big flash, shockwaves & explosion burst until phase 3 detonation!
+    if (curSkill === 'redthread') {
+      const leadSide = curTargets[0]?.side === 'BUY' ? 'BUY' : 'SELL';
+      const leadPal = THREAD_PALETTE[leadSide];
+      flashRef.current = { alpha: 0.14, color: leadPal.flash };
+      for (let i = 0; i < 12; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const spd = 2 + Math.random() * 5.5;
+        sparksRef.current.push({
+          x: curBotX,
+          y: curBotY,
+          vx: Math.cos(a) * spd,
+          vy: Math.sin(a) * spd,
+          size: 1.2 + Math.random() * 1.8,
+          alpha: 1,
+          decay: 0.04 + Math.random() * 0.03,
+          color: Math.random() < 0.45 ? leadPal.core : Math.random() < 0.75 ? leadPal.mid : leadPal.outer,
+          isShard: false,
+          rot: 0,
+          vrot: 0,
+        });
+      }
+      return;
+    }
 
     // Screen flash bloom
     flashRef.current = { alpha: 0.68, color: pal.flash };
@@ -386,6 +489,244 @@ export const AnimeVfxCanvas: React.FC<AnimeVfxCanvasProps> = ({
           const progress = (now - st.startTime) / st.durationMs;
           if (progress >= 1) {
             strikesRef.current.splice(i, 1);
+            continue;
+          }
+
+          // === SKILL 6: RED/GREEN THREAD (Close All Finisher) — Thin Molten Wire (BUY=Green, SELL=Red) -> Wrap -> Shock -> Explode ===
+          if (st.skill === 'redthread') {
+            const bindEnd = 0.4;
+            const shockEnd = 0.63;
+            const isBinding = progress < bindEnd;
+            const isShocking = progress >= bindEnd && progress < shockEnd;
+            const isExploding = progress >= shockEnd;
+            const bindT = Math.min(1, progress / bindEnd);
+            const shockT = isShocking ? (progress - bindEnd) / (shockEnd - bindEnd) : 0;
+            const expT = isExploding ? (progress - shockEnd) / (1 - shockEnd) : 0;
+            const leadSide: 'BUY' | 'SELL' = st.targets[0]?.side === 'BUY' ? 'BUY' : 'SELL';
+            const leadPal = THREAD_PALETTE[leadSide];
+
+            // Subtle tension vignette during wrap & shock
+            if (!isExploding) {
+              const vigAlpha = isShocking ? 0.2 + Math.sin(shockT * Math.PI * 6) * 0.06 : bindT * 0.14;
+              ctx.save();
+              ctx.fillStyle =
+                leadSide === 'BUY'
+                  ? `rgba(4, 34, 22, ${vigAlpha})`
+                  : `rgba(38, 4, 4, ${vigAlpha})`;
+              ctx.fillRect(0, 0, width, height);
+              ctx.restore();
+            }
+
+            // Trigger simultaneous detonation burst ONCE at phase 3 (capped for locked 60fps)
+            if (isExploding && !st.detonated) {
+              st.detonated = true;
+              flashRef.current = { alpha: 0.56, color: leadPal.flash };
+              const perTargetSparks = Math.max(14, Math.min(38, Math.floor(84 / Math.max(1, st.targets.length))));
+              for (const pt of st.targets) {
+                const pSide: 'BUY' | 'SELL' = pt.side === 'BUY' ? 'BUY' : 'SELL';
+                const pPal = THREAD_PALETTE[pSide];
+                for (let s = 0; s < perTargetSparks; s++) {
+                  const angle = Math.random() * Math.PI * 2;
+                  const speed = 3.5 + Math.random() * 14;
+                  const isShard = Math.random() < 0.3;
+                  sparksRef.current.push({
+                    x: pt.x + (Math.random() - 0.5) * 12,
+                    y: pt.y + (Math.random() - 0.5) * 12,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 1.2,
+                    size: isShard ? 3 + Math.random() * 4.5 : 1.4 + Math.random() * 2.5,
+                    alpha: 1,
+                    decay: 0.035 + Math.random() * 0.025,
+                    color:
+                      Math.random() < 0.3
+                        ? '#FFFFFF'
+                        : Math.random() < 0.62
+                          ? pPal.outer
+                          : pPal.mid,
+                    isShard,
+                    rot: Math.random() * Math.PI * 2,
+                    vrot: (Math.random() - 0.5) * 0.38,
+                  });
+                }
+                for (let r = 0; r < 2; r++) {
+                  ringsRef.current.push({
+                    x: pt.x,
+                    y: pt.y,
+                    radius: 8 + r * 10,
+                    maxRadius: 125 + r * 38,
+                    alpha: 0.92 - r * 0.18,
+                    color: r === 0 ? pPal.outer : pPal.core,
+                    lineWidth: 3.5 - r * 1.2,
+                  });
+                }
+              }
+              speedLinesRef.current = [];
+              for (let s = 0; s < 36; s++) {
+                speedLinesRef.current.push({
+                  angle: (Math.PI * 2 * s) / 36 + (Math.random() - 0.5) * 0.08,
+                  innerR: 22 + Math.random() * 48,
+                  length: 85 + Math.random() * 170,
+                  speed: 16 + Math.random() * 18,
+                  width: Math.random() < 0.25 ? 2.4 : 1.1,
+                  alpha: 0.82,
+                  color: Math.random() < 0.35 ? '#FFFFFF' : Math.random() < 0.7 ? leadPal.outer : leadPal.mid,
+                });
+              }
+            }
+
+            const threadAlpha = isExploding ? Math.max(0, 1 - expT * 2.4) : 0.95;
+
+            if (threadAlpha > 0.02) {
+              const targetCount = Math.max(1, st.targets.length);
+              // Fan out one distinct thin molten thread directly from Gemini bot to EACH open position
+              for (let tIdx = 0; tIdx < st.targets.length; tIdx++) {
+                const pt = st.targets[tIdx];
+                const segSide: 'BUY' | 'SELL' = pt.side === 'BUY' ? 'BUY' : 'SELL';
+                const stagger = Math.min(0.28, tIdx * 0.055);
+                const segT = isBinding
+                  ? Math.max(0, Math.min(1, (bindT - stagger) / Math.max(0.28, 0.72 - stagger * 0.35)))
+                  : 1;
+                if (segT <= 0.01) continue;
+
+                // Slight fan-spread offset so overlapping positions still show distinct glowing threads
+                const fanOffset = (tIdx - (targetCount - 1) * 0.5) * 16;
+                const originX = st.botX;
+                const originY = st.botY;
+                const endX = originX + (pt.x - originX) * segT;
+                const endY = originY + (pt.y - originY) * segT;
+                const dx = pt.x - originX;
+                const dy = pt.y - originY;
+                const len = Math.hypot(dx, dy) || 1;
+                const nx = -dy / len;
+                const ny = dx / len;
+                const jitter = isShocking
+                  ? (Math.random() - 0.5) * 5
+                  : isExploding
+                    ? (Math.random() - 0.5) * 14
+                    : 0;
+                const whip =
+                  Math.sin(progress * 22 + tIdx * 1.35) * (isShocking ? 3.5 : 8 * (1 - segT * 0.55));
+                const curveOffset = fanOffset * (1 - segT * 0.35) + whip;
+                const midX = (originX + endX) * 0.5 + nx * curveOffset + jitter;
+                const midY = (originY + endY) * 0.5 + ny * curveOffset + jitter;
+
+                drawMoltenThreadPath(
+                  ctx,
+                  () => {
+                    ctx.beginPath();
+                    ctx.moveTo(originX, originY);
+                    ctx.quadraticCurveTo(midX, midY, endX, endY);
+                  },
+                  isShocking ? 1.15 : 0.9,
+                  threadAlpha,
+                  segSide
+                );
+
+                // Phase 2: Crisp lightweight electric arc racing along each fanned-out wire (depth 3, no lag)
+                if (isShocking) {
+                  const bolt1 = generateFractalBolt(originX, originY, pt.x, pt.y, 16 + shockT * 10, 3);
+                  drawFractalBolt(ctx, bolt1, THREAD_PALETTE[segSide].shock, 1.4, 5, 0.92);
+                }
+              }
+
+              // Draw tight thin molten loops around EVERY open position
+              for (let tIdx = 0; tIdx < st.targets.length; tIdx++) {
+                const pt = st.targets[tIdx];
+                const pSide: 'BUY' | 'SELL' = pt.side === 'BUY' ? 'BUY' : 'SELL';
+                const pPal = THREAD_PALETTE[pSide];
+                const localBind = isBinding
+                  ? Math.max(0, Math.min(1, bindT * 1.35 - tIdx * 0.12))
+                  : 1;
+                if (localBind <= 0.02) continue;
+
+                const vibX = isShocking ? (Math.random() - 0.5) * 4 : 0;
+                const vibY = isShocking ? (Math.random() - 0.5) * 4 : 0;
+                const cx = pt.x + vibX;
+                const cy = pt.y + vibY;
+                const rx = isExploding ? 14 + expT * 48 : 38 - localBind * 23;
+                const ry = rx * (isExploding ? 0.8 : 0.44);
+
+                for (let loop = 0; loop < 2; loop++) {
+                  const rot = (loop - 0.5) * 0.72 + progress * (isShocking ? 8.5 : 4.0);
+                  const sweep = Math.PI * 2 * Math.min(1, localBind * 1.25);
+                  drawMoltenThreadPath(
+                    ctx,
+                    () => {
+                      ctx.beginPath();
+                      ctx.ellipse(cx, cy, rx + loop * 2, ry + loop * 1.8, rot, 0, sweep);
+                    },
+                    isShocking ? 1.08 : 0.85,
+                    threadAlpha,
+                    pSide
+                  );
+                }
+
+                // Light forge embers (capped so particle count stays super fast)
+                if (sparksRef.current.length < 110 && Math.random() < (isShocking ? 0.55 : 0.25)) {
+                  const ea = Math.random() * Math.PI * 2;
+                  const er = 2 + Math.random() * (isShocking ? 5.5 : 3);
+                  sparksRef.current.push({
+                    x: cx + Math.cos(ea) * rx * 0.7,
+                    y: cy + Math.sin(ea) * ry * 0.7,
+                    vx: Math.cos(ea) * er,
+                    vy: Math.sin(ea) * er + (isShocking ? -0.8 : 1.0),
+                    size: 1.1 + Math.random() * 1.8,
+                    alpha: 1,
+                    decay: 0.055 + Math.random() * 0.03,
+                    color: Math.random() < 0.45 ? pPal.core : pPal.mid,
+                    isShard: false,
+                    rot: 0,
+                    vrot: 0,
+                  });
+                }
+
+                // Phase 2: Single fast electric shock ring arc per position
+                if (isShocking) {
+                  const a1 = Math.random() * Math.PI * 2;
+                  const a2 = a1 + Math.PI * (0.7 + Math.random() * 0.7);
+                  const cage = generateFractalBolt(
+                    cx + Math.cos(a1) * (rx + 9),
+                    cy + Math.sin(a1) * (ry + 9),
+                    cx + Math.cos(a2) * (rx + 9),
+                    cy + Math.sin(a2) * (ry + 9),
+                    10,
+                    3
+                  );
+                  drawFractalBolt(ctx, cage, pPal.shock, 1.3, 4.5, 0.9);
+                }
+              }
+            }
+
+            // Phase 3: Crisp molten explosion core flare at every wrapped position
+            if (isExploding) {
+              const flareAlpha = Math.max(0, 1 - expT);
+              for (const pt of st.targets) {
+                const pSide: 'BUY' | 'SELL' = pt.side === 'BUY' ? 'BUY' : 'SELL';
+                ctx.save();
+                ctx.globalCompositeOperation = 'lighter';
+                const flareR = Math.max(6, 56 * (1 - expT * 0.45));
+                const flareGrad = ctx.createRadialGradient(pt.x, pt.y, 1, pt.x, pt.y, flareR);
+                flareGrad.addColorStop(0, `rgba(255, 255, 255, ${flareAlpha})`);
+                flareGrad.addColorStop(
+                  0.35,
+                  pSide === 'BUY'
+                    ? `rgba(0, 230, 118, ${flareAlpha * 0.85})`
+                    : `rgba(255, 122, 24, ${flareAlpha * 0.85})`
+                );
+                flareGrad.addColorStop(
+                  0.68,
+                  pSide === 'BUY'
+                    ? `rgba(5, 150, 105, ${flareAlpha * 0.48})`
+                    : `rgba(255, 45, 32, ${flareAlpha * 0.55})`
+                );
+                flareGrad.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.fillStyle = flareGrad;
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, flareR, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+              }
+            }
             continue;
           }
 

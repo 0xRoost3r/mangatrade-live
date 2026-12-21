@@ -9,7 +9,14 @@ let unlockBound = false;
  * Supported: kirin.mp3, zenitsu.mp3, godspeed.mp3, elthor.mp3, railgun.mp3
  * If a file is missing or fails to load, Web Audio synthesis plays automatically.
  */
-const SKILL_LIST: ResolvedFlashSkill[] = ['kirin', 'zenitsu', 'godspeed', 'elthor', 'railgun'];
+const SKILL_LIST: ResolvedFlashSkill[] = [
+  'kirin',
+  'zenitsu',
+  'godspeed',
+  'elthor',
+  'railgun',
+  'redthread',
+];
 const skillAudioBuffers = new Map<ResolvedFlashSkill, AudioBuffer>();
 const skillLoadAttempted = new Set<ResolvedFlashSkill>();
 let distortionCurve: Float32Array<ArrayBuffer> | null = null;
@@ -297,6 +304,23 @@ export function playSkillFx(skill: ResolvedFlashSkill) {
       playTone(2200, 0.38, 'sawtooth', 0.16, 0.14, 72, 0, true);
       playFilteredNoise(0.4, 'bandpass', 2200, 1.4, 0.24, 0.14, true, 420, 0);
       playFilteredNoise(0.32, 'highpass', 3400, 1.8, 0.12, 0.18, false, 900, 0.1);
+      break;
+
+    case 'redthread':
+      // Molten Red Thread Close All — 1) Taut hot wire bind -> 2) Electric surge -> 3) Simultaneous detonation
+      // Phase 1: Molten steel wire whip & sizzle wrap
+      playTone(1950, 0.36, 'triangle', 0.08, 0, 2900, -0.35);
+      playTone(2920, 0.32, 'sine', 0.055, 0.05, 1650, 0.35);
+      playFilteredNoise(0.45, 'highpass', 4200, 1.5, 0.11, 0.02, false, 2400, 0);
+      // Phase 2: High-voltage electric surge racing through the red thread
+      playTone(1450, 0.32, 'square', 0.08, 0.56, 3600, -0.45, true);
+      playTone(2800, 0.28, 'sawtooth', 0.09, 0.64, 980, 0.45, true);
+      playFilteredNoise(0.36, 'bandpass', 3600, 2.5, 0.2, 0.56, true, 1600, 0);
+      // Phase 3: Massive molten detonation boom & slag shatter
+      playSubImpact(140, 26, 0.72, 0.38, 0.94);
+      playTone(920, 0.35, 'sawtooth', 0.14, 0.94, 58, 0, true);
+      playFilteredNoise(0.6, 'lowpass', 980, 1.0, 0.3, 0.94, false, 120, 0);
+      playFilteredNoise(0.46, 'bandpass', 2500, 1.8, 0.22, 0.96, true, 650, -0.2);
       break;
   }
 }

@@ -23,7 +23,7 @@ A Manga-Book–styled **9:16 portrait live-streaming demo trading terminal** for
 - **Manga Book 9:16 UI**: High-contrast warm paper (`#FBF7EE`), ink borders, screentone halftones, hollow-white / solid-black candlesticks, and non-overlapping banners aligned over the Floating P/L strip.
 - **24/7 Live Market Feed**: Streams live **BTCUSDT M5** klines and book ticker data directly from Binance's public API (no API key required), with an automatic simulated M5 fallback when offline.
 - **Automated Demo Robot**: Runs EMA(9/21) + RSI(14) entries, live on-chart Entry/PnL/TP/SL overlays, auto-breakeven trailing stops, and gift-boosted Basket Take Profit.
-- **5 Anime Lightning Skills & Audio**: Includes `kirin`, `zenitsu`, `godspeed`, `elthor`, and `railgun` on a 60fps HTML5 canvas, backed by custom `.mp3`/`.wav`/`.ogg` sample support and multi-layer Web Audio synthesis.
+- **Anime Lightning Skills, `redthread` Finisher & Audio**: Includes `kirin`, `zenitsu`, `godspeed`, `elthor`, and `railgun`, plus a **Close All molten-thread finisher (`redthread`)** where the bot flies to the top-left corner, fans out one thin wire per open position (`BUY` emerald green / `SELL` forge red), shocks them, and detonates them simultaneously. During drawdowns (`Floating P/L < 0`), the bot enters a try-hard **`GỒNG LỖ!`** straining aura. Supports custom `.mp3`/`.wav`/`.ogg` samples with multi-layer Web Audio synthesis fallback.
 - **TikTok Live Interaction**: Connects to a live TikTok room through a local Node WebSocket bridge so viewer comments (`BUY`, `SELL`, `CLOSE`) and gifts trigger bot actions in real time.
 
 ## Before you begin

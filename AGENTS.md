@@ -26,7 +26,7 @@ Always run `npm run check && npm run build` before finishing a code change.
 - `src/App.tsx` — root 9:16 Manga Book terminal layout, `DEFAULT_CONFIG`, `bannerSlot` portal host, top/bottom panels.
 - `src/components/BtcChart.tsx` — `klinecharts` wrapper, Manga ink (`classic`) and dark themes, live `tradeLevel` Entry/TP/SL overlays, bot pixel anchor calculation.
 - `src/components/GrokBotZapOverlay.tsx` — Gemini bot medallion, skill cut-in & victory banners (portaled to `bannerHost`), TikTok reaction bubble dock, impact tags.
-- `src/components/AnimeVfxCanvas.tsx` — 60fps HTML5 canvas Sakuga VFX renderer for all 5 skills (`kirin`, `zenitsu`, `godspeed`, `elthor`, `railgun`).
+- `src/components/AnimeVfxCanvas.tsx` — 60fps HTML5 canvas Sakuga VFX renderer for all 5 entry skills (`kirin`, `zenitsu`, `godspeed`, `elthor`, `railgun`) plus the `redthread` Close All multi-thread finisher.
 - `src/components/ControlDrawer.tsx` — Streamer Studio settings drawer (toggled with `H`).
 - `src/services/btcFeed.ts` — live Binance `BTCUSDT` public M5 REST + WebSocket feed (no API key), candle stitching (`placeTick`), and simulated fallback.
 - `src/services/indicators.ts` — `calculateEMA` and `calculateRSI`.
@@ -64,4 +64,5 @@ Always run `npm run check && npm run build` before finishing a code change.
   3. Add palette + canvas renderer branch in `src/components/AnimeVfxCanvas.tsx`.
   4. Add Web Audio synth branch + `SKILL_LIST` entry in `src/utils/sound.ts`.
   5. Add selector option in `src/components/ControlDrawer.tsx`.
+- **Port the Close All `redthread` finisher**: See [docs/RED_THREAD_SKILL.md](./docs/RED_THREAD_SKILL.md).
 - **Switch trading symbol**: Update feed URLs & anchor price in `src/services/btcFeed.ts`, contract/pip constants in `src/hooks/useDemoRobot.ts`, ticker/precision in `src/components/BtcChart.tsx`, and symbol union in `src/types/trading.ts`.

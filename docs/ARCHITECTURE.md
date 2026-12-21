@@ -50,8 +50,8 @@ flowchart LR
 
 ### 4. VFX, Banners & Audio
 
-- **`src/components/GrokBotZapOverlay.tsx`**: Renders the white-backed Gemini medallion, bottom-left audience speech dock, exact-level impact tags, and portals the Skill Cut-In / Victory Hype banners into the `Floating P/L` strip (`bannerSlot`) so chart positions remain unobstructed.
-- **`src/components/AnimeVfxCanvas.tsx`**: Draws 60fps procedural lightning, speed lines, shockwaves, and spark shards for `kirin`, `zenitsu`, `godspeed`, `elthor`, and `railgun`.
+- **`src/components/GrokBotZapOverlay.tsx`**: Renders the white-backed Gemini medallion (with try-hard `GỒNG LỖ!` straining vein/flame aura when `floatingPnl < 0`, top-left launch swoop on `Close All`), bottom-left audience speech dock, exact-level impact tags, and portals the Skill Cut-In / Victory Hype banners into the `Floating P/L` strip (`bannerSlot`) so chart positions remain unobstructed.
+- **`src/components/AnimeVfxCanvas.tsx`**: Draws 60fps procedural lightning, speed lines, shockwaves, and spark shards for `kirin`, `zenitsu`, `godspeed`, `elthor`, `railgun`, and the zero-lag `redthread` Close All finisher (one thin molten thread fanned out per open position: emerald green for `BUY`, forge red for `SELL` → electric shock → simultaneous detonation).
 - **`src/utils/sound.ts`**: Preloads optional custom samples from `public/sfx/<skill>.(mp3|wav|ogg)` and falls back to multi-layer Web Audio synthesis (sub-bass impact, distortion, stereo panning, filtered noise).
 
 ### 5. TikTok Live Bridge (`server/tiktok-bridge.mjs` + `src/hooks/useTikTokAudience.ts`)

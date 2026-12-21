@@ -28,7 +28,7 @@ export type ChartTheme = 'dark' | 'classic';
 
 export type TradeFrequency = 'calm' | 'active' | 'turbo';
 
-export type FlashSkill = 'auto' | 'kirin' | 'zenitsu' | 'godspeed' | 'elthor' | 'railgun';
+export type FlashSkill = 'auto' | 'kirin' | 'zenitsu' | 'godspeed' | 'elthor' | 'railgun' | 'redthread';
 
 export interface Position {
   id: string;

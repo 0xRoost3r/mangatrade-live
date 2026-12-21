@@ -43,12 +43,13 @@ const FREQ_OPTIONS: Array<{ id: TradeFrequency; label: string }> = [
   { id: 'turbo', label: 'Turbo' },
 ];
 const FLASH_SKILL_OPTIONS: Array<{ id: FlashSkill; label: string }> = [
-  { id: 'auto', label: 'Auto (All 5)' },
+  { id: 'auto', label: 'Auto (All + Finisher)' },
   { id: 'kirin', label: 'Kirin (Sasuke)' },
   { id: 'zenitsu', label: 'Nhất Thiểm (Zenitsu)' },
   { id: 'godspeed', label: 'Godspeed (Killua)' },
   { id: 'elthor', label: 'El Thor (Enel)' },
   { id: 'railgun', label: 'Railgun (Misaka)' },
+  { id: 'redthread', label: 'Chỉ Đỏ (Close All)' },
 ];
 
 export const ControlDrawer: React.FC<ControlDrawerProps> = ({

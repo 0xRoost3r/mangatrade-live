@@ -16,6 +16,7 @@ export const FLASH_SKILL_META: Record<
   godspeed: { name: 'GODSPEED · KANMURU', jp: '神速・カンムル', anime: 'Killua', color: '#22D3EE' },
   elthor: { name: 'EL THOR', jp: '神の裁き・エル・トール', anime: 'Enel', color: '#60A5FA' },
   railgun: { name: 'RAILGUN', jp: '超電磁砲・レールガン', anime: 'Misaka', color: '#F97316' },
+  redthread: { name: 'HUYẾT TI NÓNG CHẢY', jp: '熔鉄の赤糸・爆雷', anime: 'Close All Finisher', color: '#FF3B30' },
 };
 
 const SKILL_CYCLE: ResolvedFlashSkill[] = ['zenitsu', 'godspeed', 'railgun', 'kirin', 'elthor'];
@@ -142,7 +143,7 @@ export const GrokBotZapOverlay: React.FC<GrokBotZapOverlayProps> = ({
   const isCelebrating = celebratingWin !== null && phase === 'idle';
   const isPanicking = phase === 'idle' && !isCelebrating && hasOpenPositions && floatingPnl < 0;
 
-  // When floating PnL < 0, Gemini Bot scurries nervously around the chart
+  // When floating PnL < 0, Gemini Bot plants its feet and braces hard ("gồng lỗ" try-hard mode)
   useEffect(() => {
     if (!isPanicking || !enabled) {
       setPanicOffset({ dx: 0, dy: 0 });
@@ -150,12 +151,10 @@ export const GrokBotZapOverlay: React.FC<GrokBotZapOverlayProps> = ({
     }
 
     const waypoints = [
-      { dx: -44, dy: -22 },
-      { dx: 26, dy: -36 },
-      { dx: -62, dy: 14 },
-      { dx: 34, dy: 18 },
-      { dx: -18, dy: -42 },
-      { dx: 48, dy: -12 },
+      { dx: -6, dy: 2 },
+      { dx: 5, dy: -4 },
+      { dx: -4, dy: -3 },
+      { dx: 6, dy: 3 },
     ];
     let step = 0;
     const move = () => {
@@ -164,7 +163,7 @@ export const GrokBotZapOverlay: React.FC<GrokBotZapOverlayProps> = ({
       setPanicOffset(pt);
     };
     move();
-    const timer = window.setInterval(move, 620);
+    const timer = window.setInterval(move, 480);
     return () => window.clearInterval(timer);
   }, [isPanicking, enabled]);
 
@@ -181,8 +180,7 @@ export const GrokBotZapOverlay: React.FC<GrokBotZapOverlayProps> = ({
     } else if (zapEvent.skill) {
       chosen = zapEvent.skill;
     } else if (zapEvent.mode === 'closeAll') {
-      chosen = cycleIdxRef.current % 2 === 0 ? 'elthor' : 'kirin';
-      cycleIdxRef.current += 1;
+      chosen = 'redthread';
     } else {
       chosen = SKILL_CYCLE[cycleIdxRef.current % SKILL_CYCLE.length];
       cycleIdxRef.current += 1;
@@ -192,6 +190,11 @@ export const GrokBotZapOverlay: React.FC<GrokBotZapOverlayProps> = ({
     setActiveZap(zapEvent);
     setPhase('flying');
 
+    const isThreadFinisher = chosen === 'redthread' || zapEvent.mode === 'closeAll';
+    const flyDelayMs = isThreadFinisher ? 340 : 160;
+    const zapEndMs = isThreadFinisher ? 1860 : 1250;
+    const idleEndMs = isThreadFinisher ? 2260 : 1650;
+
     const t1 = window.setTimeout(() => {
       setPhase('zapping');
       setCanvasStrikeId(zapEvent.id);
@@ -199,18 +202,18 @@ export const GrokBotZapOverlay: React.FC<GrokBotZapOverlayProps> = ({
         playSkillFx(chosen);
       }
       onImpactRef.current?.(zapEvent.id);
-    }, 160);
+    }, flyDelayMs);
 
     const t2 = window.setTimeout(() => {
       setPhase('returning');
       setCanvasStrikeId(null);
-    }, 1250);
+    }, zapEndMs);
 
     const t3 = window.setTimeout(() => {
       setPhase('idle');
       setActiveZap(null);
       setCanvasStrikeId(null);
-    }, 1650);
+    }, idleEndMs);
 
     timersRef.current = [t1, t2, t3];
   }, [zapEvent, enabled, flashSkill, clearZapTimers]);
@@ -223,7 +226,23 @@ export const GrokBotZapOverlay: React.FC<GrokBotZapOverlayProps> = ({
   const isZapping = phase === 'zapping';
   const isAttacking = phase === 'flying' || phase === 'zapping';
 
-  const skillMeta = FLASH_SKILL_META[resolvedSkill];
+  const baseSkillMeta = FLASH_SKILL_META[resolvedSkill];
+  const isThreadSkill = resolvedSkill === 'redthread';
+  const skillMeta = isThreadSkill
+    ? isBuy
+      ? {
+          name: 'THANH TI NÓNG CHẢY',
+          jp: '熔鉄の青糸・爆雷',
+          anime: 'Close All BUY',
+          color: '#00E676',
+        }
+      : {
+          name: 'HUYẾT TI NÓNG CHẢY',
+          jp: '熔鉄の赤糸・爆雷',
+          anime: 'Close All SELL',
+          color: '#FF3B30',
+        }
+    : baseSkillMeta;
 
   const accentHex =
     !activeZap || phase === 'idle'
@@ -259,14 +278,19 @@ export const GrokBotZapOverlay: React.FC<GrokBotZapOverlayProps> = ({
   const idleX = anchor ? anchor.botX : w * 0.52;
   const idleY = anchor ? anchor.botY : h * 0.42;
 
-  const botX = isAttacking
-    ? resolvedSkill === 'zenitsu'
-      ? Math.min(w - 50, idleX + 20)
-      : idleX
-    : Math.max(40, Math.min(w - 64, idleX + panicOffset.dx));
-  const botY = isAttacking
-    ? Math.max(66, idleY - 24)
-    : Math.max(64, Math.min(h - 46, idleY + panicOffset.dy));
+  const flyToTopLeft = isAttacking && (isCloseAll || resolvedSkill === 'redthread');
+  const botX = flyToTopLeft
+    ? 52
+    : isAttacking
+      ? resolvedSkill === 'zenitsu'
+        ? Math.min(w - 50, idleX + 20)
+        : idleX
+      : Math.max(40, Math.min(w - 64, idleX + panicOffset.dx));
+  const botY = flyToTopLeft
+    ? 96
+    : isAttacking
+      ? Math.max(66, idleY - 24)
+      : Math.max(64, Math.min(h - 46, idleY + panicOffset.dy));
 
   const strikePoints: PixelZapTarget[] =
     isCloseAll && anchor?.multiTargets && anchor.multiTargets.length > 0
@@ -403,13 +427,13 @@ export const GrokBotZapOverlay: React.FC<GrokBotZapOverlayProps> = ({
           </div>
         )}
 
-        {/* Nervous Drawdown Manga Stamp */}
+        {/* Try-Hard "Gồng Lỗ" Drawdown Manga Stamp */}
         {isPanicking && (
           <div
-            className="w-fit border-2 border-[#111111] bg-[#FEF2F2] px-2 py-0.5 font-mono text-[9px] font-extrabold text-[#E11D48]"
+            className="w-fit border-2 border-[#111111] border-l-[5px] border-l-[#EA580C] bg-[#FFF7ED] px-2.5 py-0.5 font-mono text-[9px] font-extrabold text-[#C2410C]"
             style={{ boxShadow: '3px 3px 0 #111111' }}
           >
-            💦 Âm {fmtSignedUsd(floatingPnl)}... đang gồng lệnh!
+            🔥 GỒNG LỖ {fmtSignedUsd(floatingPnl)}! TRY HARD!!
           </div>
         )}
       </div>
@@ -462,7 +486,7 @@ export const GrokBotZapOverlay: React.FC<GrokBotZapOverlayProps> = ({
       {/* 5. Official Google Gemini Luxury Medallion Bot Positioned 5 Candles to the Left */}
       <div
         className={`absolute z-20 -translate-x-1/2 -translate-y-1/2 transition-[left,top] ease-out ${
-          isPanicking ? 'duration-500' : 'duration-200'
+          flyToTopLeft ? 'duration-300' : isPanicking ? 'duration-500' : 'duration-200'
         }`}
         style={{
           left: `${botX}px`,
@@ -499,19 +523,44 @@ export const GrokBotZapOverlay: React.FC<GrokBotZapOverlayProps> = ({
             </div>
           )}
 
-          {/* Anime Sweat Drop when PnL < 0 */}
+          {/* Try-Hard "Gồng Lỗ" Manga Vein Mark + Rising Flame Aura when PnL < 0 */}
           {isPanicking && (
-            <svg
-              viewBox="0 0 16 20"
-              className="animate-sweat-drop pointer-events-none absolute -top-1 -right-2.5 z-30 h-4 w-3.5"
-            >
-              <path
-                d="M8 1 C8 1 14 9 14 13.5 A6 6 0 1 1 2 13.5 C2 9 8 1 8 1 Z"
-                fill="#38BDF8"
-                stroke="#FFFFFF"
-                strokeWidth="1.2"
-              />
-            </svg>
+            <>
+              <div className="pointer-events-none absolute -top-5 inset-x-0 flex justify-between px-0.5">
+                <span className="animate-aura-rise text-[11px] font-bold text-[#F97316]">▲</span>
+                <span
+                  className="animate-aura-rise text-[12px] font-bold text-[#EF4444]"
+                  style={{ animationDelay: '180ms' }}
+                >
+                  🔥
+                </span>
+                <span
+                  className="animate-aura-rise text-[10px] font-bold text-[#FACC15]"
+                  style={{ animationDelay: '360ms' }}
+                >
+                  ▲
+                </span>
+              </div>
+              <svg
+                viewBox="0 0 24 24"
+                className="animate-vein-pulse pointer-events-none absolute -top-2 -right-3 z-30 h-5 w-5"
+              >
+                <path
+                  d="M4 9 Q10 10 9 4 M15 4 Q14 10 20 9 M20 15 Q14 14 15 20 M9 20 Q10 14 4 15"
+                  fill="none"
+                  stroke="#EF4444"
+                  strokeWidth="2.8"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M4 9 Q10 10 9 4 M15 4 Q14 10 20 9 M20 15 Q14 14 15 20 M9 20 Q10 14 4 15"
+                  fill="none"
+                  stroke="#FEF08A"
+                  strokeWidth="0.9"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </>
           )}
 
           {/* Exaggerated Anime Power-Up Energy Halo */}
@@ -557,9 +606,11 @@ export const GrokBotZapOverlay: React.FC<GrokBotZapOverlayProps> = ({
               style={{
                 background: isCelebrating
                   ? 'conic-gradient(from 0deg, #089981, #FACC15, #FFFFFF, #089981, #FACC15)'
-                  : isZapping
-                    ? `conic-gradient(from 0deg, #ffffff, ${accentHex}, #131722, #ffffff, ${accentHex})`
-                    : 'conic-gradient(from 0deg, #E2E8F0, #5684D1, #1E222D, #9168C0, #1BA1E3, #E2E8F0)',
+                  : isPanicking
+                    ? 'conic-gradient(from 0deg, #EA580C, #FACC15, #DC2626, #FFF7ED, #EA580C)'
+                    : isZapping
+                      ? `conic-gradient(from 0deg, #ffffff, ${accentHex}, #131722, #ffffff, ${accentHex})`
+                      : 'conic-gradient(from 0deg, #E2E8F0, #5684D1, #1E222D, #9168C0, #1BA1E3, #E2E8F0)',
               }}
             />
 
@@ -607,7 +658,7 @@ export const GrokBotZapOverlay: React.FC<GrokBotZapOverlayProps> = ({
                 : isCelebrating
                   ? '🔥 HYPED'
                   : isPanicking
-                    ? 'NERVOUS'
+                    ? 'GỒNG LỖ!'
                     : robotActive
                       ? 'GEMINI'
                       : 'PAUSED'}

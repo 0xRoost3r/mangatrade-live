@@ -473,47 +473,72 @@ button:active {
   animation: godspeedFlicker 0.28s linear infinite;
 }
 
-/* Nervous / Panicking Scurry when Floating PnL < 0 */
-@keyframes panicScurry {
+/* Try-Hard "Gồng Lỗ" Bracing & Straining Aura when Floating PnL < 0 */
+@keyframes tryHardStrain {
   0%,
   100% {
-    transform: translate(0px, 0px) rotate(-6deg);
+    transform: translate(-1px, 1px) scale(1.04, 0.96);
   }
-  20% {
-    transform: translate(-6px, -4px) rotate(8deg);
+  12% {
+    transform: translate(1.5px, -1px) scale(1.06, 0.94);
   }
-  40% {
-    transform: translate(7px, 2px) rotate(-9deg);
+  25% {
+    transform: translate(-1.5px, 1.5px) scale(1.08, 0.93);
   }
-  60% {
-    transform: translate(-4px, 3px) rotate(7deg);
+  37% {
+    transform: translate(1px, 0px) scale(1.02, 0.98);
   }
-  80% {
-    transform: translate(5px, -5px) rotate(-5deg);
+  50% {
+    transform: translate(-1px, -2px) scale(1.09, 1.04);
+  }
+  62% {
+    transform: translate(2px, 1px) scale(1.05, 0.95);
+  }
+  75% {
+    transform: translate(-1.5px, 0.5px) scale(1.07, 0.94);
+  }
+  88% {
+    transform: translate(1px, -1px) scale(1.03, 0.97);
   }
 }
 
-@keyframes sweatDrop {
+@keyframes veinPulse {
+  0%,
+  100% {
+    transform: scale(0.9) rotate(-8deg);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.22) rotate(6deg);
+    opacity: 1;
+  }
+}
+
+@keyframes auraRise {
   0% {
     opacity: 0;
-    transform: translateY(-3px) scale(0.7);
+    transform: translateY(8px) scale(0.65);
   }
   30% {
-    opacity: 1;
-    transform: translateY(0px) scale(1);
+    opacity: 0.95;
+    transform: translateY(-2px) scale(1.05);
   }
   100% {
     opacity: 0;
-    transform: translateY(8px) scale(0.85);
+    transform: translateY(-26px) scale(0.45);
   }
 }
 
 .animate-panic-scurry {
-  animation: panicScurry 0.55s ease-in-out infinite;
+  animation: tryHardStrain 0.42s linear infinite;
 }
 
-.animate-sweat-drop {
-  animation: sweatDrop 0.9s ease-in infinite;
+.animate-vein-pulse {
+  animation: veinPulse 0.48s ease-in-out infinite;
+}
+
+.animate-aura-rise {
+  animation: auraRise 0.7s ease-out infinite;
 }
 
 /* Supercharged / Excited Celebration when Taking Profit */
